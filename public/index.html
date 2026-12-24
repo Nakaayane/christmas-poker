@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1f1a">
+  <meta name="description" content="局域网多人在线德州扑克，同一 Wi-Fi 下手机 / 电脑打开即玩。">
+  <title>圣诞德州扑克 · 局域网牌桌</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- ══════════════ 大厅 ══════════════ -->
+  <section id="lobby-view" class="view">
+    <div class="lobby-bg" aria-hidden="true">
+      <span class="flake" style="left:6%;font-size:18px;animation-duration:22s;animation-delay:-4s">❄</span>
+      <span class="flake" style="left:18%;font-size:12px;animation-duration:28s;animation-delay:-12s">❅</span>
+      <span class="flake" style="left:32%;font-size:22px;animation-duration:26s;animation-delay:-18s">❆</span>
+      <span class="flake" style="left:48%;font-size:14px;animation-duration:20s;animation-delay:-8s">❄</span>
+      <span class="flake" style="left:63%;font-size:20px;animation-duration:30s;animation-delay:-22s">❅</span>
+      <span class="flake" style="left:77%;font-size:13px;animation-duration:24s;animation-delay:-2s">❆</span>
+      <span class="flake" style="left:90%;font-size:17px;animation-duration:27s;animation-delay:-15s">❄</span>
+    </div>
+
+    <header class="lobby-header">
+      <div class="brand">
+        <div class="brand-icon">🎄</div>
+        <div>
+          <h1>圣诞德州扑克</h1>
+          <p>局域网多人在线 · 手机 / 电脑打开即玩</p>
+        </div>
+      </div>
+      <div class="brand-chips" aria-hidden="true">
+        <span class="s-black">♠</span><span class="s-red">♥</span><span class="s-red">♦</span><span class="s-black">♣</span>
+      </div>
+    </header>
+
+    <main class="lobby-grid">
+      <section class="panel create-panel">
+        <h2><span class="step">1</span> 你的昵称</h2>
+        <input id="nick-input" class="text-input" maxlength="12" placeholder="输入昵称（最多 12 字）" autocomplete="off">
+        <p class="hint">断线后本机会自动回到原座位；昵称仅保存在当前浏览器。</p>
+
+        <h2><span class="step">2</span> 创建房间</h2>
+        <label class="field">
+          <span>房间名称</span>
+          <input id="room-name" class="text-input" maxlength="16" placeholder="例如：圣诞夜牌局（可选）" autocomplete="off">
+        </label>
+        <div class="field-grid">
+          <label class="field">
+            <span>盲注（小 / 大）</span>
+            <select id="cfg-blinds" class="text-input">
+              <option value="5/10">5 / 10</option>
+              <option value="10/20" selected>10 / 20</option>
+              <option value="25/50">25 / 50</option>
+              <option value="50/100">50 / 100</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>起始筹码</span>
+            <select id="cfg-stack" class="text-input">
+              <option value="100">100</option>
+              <option value="200">200</option>
+              <option value="300">300</option>
+              <option value="400">400</option>
+              <option value="500">500</option>
+              <option value="1000" selected>1,000</option>
+              <option value="2000">2,000</option>
+              <option value="5000">5,000</option>
+              <option value="10000">10,000</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>人数上限</span>
+            <select id="cfg-max" class="text-input">
+              <option value="2">2 人</option>
+              <option value="3">3 人</option>
+              <option value="4">4 人</option>
+              <option value="5">5 人</option>
+              <option value="6" selected>6 人</option>
+              <option value="7">7 人</option>
+              <option value="8">8 人</option>
+              <option value="9">9 人</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>行动时间</span>
+            <select id="cfg-time" class="text-input">
+              <option value="20">20 秒</option>
+              <option value="30">30 秒</option>
+              <option value="45" selected>45 秒</option>
+              <option value="60">60 秒</option>
+              <option value="90">90 秒</option>
+            </select>
+          </label>
+        </div>
+        <button id="btn-create" class="btn primary big block" type="button">🎁 创建房间并落座</button>
+
+        <h2><span class="step">3</span> 加入好友房间</h2>
+        <div class="join-row">
+          <input id="join-code" class="text-input code-input" maxlength="4" placeholder="4 位房间码" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button id="btn-join-code" class="btn" type="button">加入牌局</button>
+        </div>
+      </section>
+
+      <section class="panel rooms-panel">
+        <div class="panel-head">
+          <h2>🔥 局域网牌局</h2>
+          <button id="btn-refresh" class="btn ghost small" type="button">刷新</button>
+        </div>
+        <div id="room-list" class="room-list"></div>
+        <div class="lobby-tips">
+          <p>🃏 同一 Wi-Fi 下的朋友用浏览器打开本页面地址，就能看到上面的房间列表。</p>
+          <p>👑 房主点「开始游戏」后发牌，每手结束 7 秒后自动进入下一手。</p>
+          <p>📱 手机建议横屏或全屏游玩；断线重连会自动回到原座位。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lobby-footer">无账号 · 无广告 · 数据只保存在主机内存中 · 祝圣诞快乐 🎄</footer>
+  </section>
+
+  <!-- ══════════════ 牌桌 ══════════════ -->
+  <section id="game-view" class="view hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-back" class="btn ghost small" type="button">← 大厅</button>
+        <div class="room-title">
+          <span id="tb-room-name" class="room-name"></span>
+          <button id="tb-room-code" class="code-chip" type="button" title="点击复制房间码"></button>
+        </div>
+      </div>
+      <div id="tb-info" class="topbar-info"></div>
+      <div class="topbar-right">
+        <span id="conn-indicator" class="conn-dot" title="连接状态"></span>
+        <button id="btn-copy-link" class="btn ghost small" type="button">🔗 邀请</button>
+        <button id="btn-panel" class="btn ghost small" type="button">📜 记录</button>
+        <button id="btn-leave" class="btn danger-ghost small" type="button">离开</button>
+      </div>
+    </header>
+
+    <main class="game-main">
+      <div class="table-wrap">
+        <div id="table" class="table">
+          <div class="table-felt"></div>
+          <div class="center-info">
+            <div id="center-stage" class="stage-label">等待开始</div>
+            <div id="community-cards" class="community"></div>
+            <div id="pot-display" class="pot"></div>
+          </div>
+          <div id="seats-layer" class="seats-layer"></div>
+        </div>
+        <div id="action-area" class="action-area">
+          <div id="hero-dock" class="hero-dock"></div>
+          <div id="action-controls" class="action-controls"></div>
+        </div>
+      </div>
+
+      <aside id="side-panel" class="side-panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="log" type="button">牌局记录</button>
+          <button class="tab" data-tab="chat" type="button">聊天<span id="chat-unread" class="unread-dot hidden"></span></button>
+        </div>
+        <div id="tab-log" class="tab-body log-body"></div>
+        <div id="tab-chat" class="tab-body chat-body hidden">
+          <div id="chat-list" class="chat-list"></div>
+          <form id="chat-form" class="chat-form" autocomplete="off">
+            <input id="chat-input" class="text-input" maxlength="120" placeholder="说点什么…（回车发送）">
+            <button class="btn small" type="submit">发送</button>
+          </form>
+        </div>
+      </aside>
+      <div id="panel-backdrop" class="panel-backdrop hidden"></div>
+    </main>
+  </section>
+</div>
+
+<div id="toast-layer" class="toast-layer"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
